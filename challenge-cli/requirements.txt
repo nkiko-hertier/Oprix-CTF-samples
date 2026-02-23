@@ -1,0 +1,2 @@
+# CLI Challenge - Minimal dependencies
+# Standard library only - no external packages required

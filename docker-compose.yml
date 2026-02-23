@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  # CLI Challenge - TCP Socket Server
+  cli-challenge:
+    build:
+      context: ./challenge-cli
+      dockerfile: Dockerfile
+    container_name: ctf-cli-challenge
+    environment:
+      - FLAG=flag{dev_cli_test_flag}
+      - PORT=1337
+    ports:
+      - "1337:1337"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import socket; s = socket.socket(); s.connect(('localhost', 1337)); s.close()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # HTTP Challenge - Flask Application
+  http-challenge:
+    build:
+      context: ./challenge-http
+      dockerfile: Dockerfile
+    container_name: ctf-http-challenge
+    environment:
+      - FLAG=flag{dev_http_test_flag}
+      - PORT=5000
+    ports:
+      - "5000:5000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/status"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  # Optional: Add persistent storage if needed
+  # ctf_data:
+  #   driver: local
+
+networks:
+  # Default bridge network is used
